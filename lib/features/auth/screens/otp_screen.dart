@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -12,7 +13,8 @@ class OtpScreen extends StatefulWidget {
 }
 
 class _OtpScreenState extends State<OtpScreen> {
-  final List<TextEditingController> _controllers = List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _controllers =
+      List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
   int _secondsLeft = 23;
   Timer? _timer;
@@ -21,6 +23,9 @@ class _OtpScreenState extends State<OtpScreen> {
   void initState() {
     super.initState();
     _startTimer();
+    for (int i = 0; i < _focusNodes.length; i++) {
+      _focusNodes[i].addListener(() => setState(() {}));
+    }
   }
 
   void _startTimer() {
@@ -41,16 +46,21 @@ class _OtpScreenState extends State<OtpScreen> {
     super.dispose();
   }
 
-  void _onDigitEntered(String value, int index) {
-    if (value.isNotEmpty && index < 5) {
-      _focusNodes[index + 1].requestFocus();
-    } else if (value.isEmpty && index > 0) {
-      _focusNodes[index - 1].requestFocus();
+  void _onChanged(String value, int index) {
+    if (value.isNotEmpty) {
+      if (index < 5) _focusNodes[index + 1].requestFocus();
+    } else {
+      if (index > 0) _focusNodes[index - 1].requestFocus();
     }
+    setState(() {});
   }
 
-  void _verify() {
-    context.go('/ela-intro');
+  void _verify() => context.go('/ela-intro');
+
+  String get _timerText {
+    final m = (_secondsLeft ~/ 60).toString().padLeft(2, '0');
+    final s = (_secondsLeft % 60).toString().padLeft(2, '0');
+    return '$m:$s';
   }
 
   @override
@@ -63,37 +73,51 @@ class _OtpScreenState extends State<OtpScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 60),
+              const SizedBox(height: 56),
+              // Title
               const Text(
                 'Enter the code',
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 30,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textDark,
+                  letterSpacing: -0.5,
                 ),
               ),
-              const SizedBox(height: 8),
-              Row(
+              const SizedBox(height: 10),
+              // Subtitle with phone + edit icon
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     "We've sent a 6-digit code to ",
-                    style: TextStyle(fontSize: 14, color: AppColors.textGrey),
-                  ),
-                  Flexible(
-                    child: Text(
-                      widget.phone,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textGrey,
+                      height: 1.5,
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  Icon(Icons.edit, size: 16, color: AppColors.textGrey),
+                  Text(
+                    widget.phone.isEmpty ? '+91 98765 43210' : widget.phone,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  GestureDetector(
+                    onTap: () => context.go('/phone'),
+                    child: const Icon(
+                      Icons.edit_outlined,
+                      size: 15,
+                      color: AppColors.textGrey,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 40),
+              // OTP boxes
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(
@@ -101,43 +125,78 @@ class _OtpScreenState extends State<OtpScreen> {
                   (i) => _OtpBox(
                     controller: _controllers[i],
                     focusNode: _focusNodes[i],
-                    isActive: _focusNodes[i].hasFocus,
-                    onChanged: (v) => _onDigitEntered(v, i),
+                    onChanged: (v) => _onChanged(v, i),
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
+              // Resend timer
               Row(
                 children: [
-                  const Icon(Icons.access_time, size: 18, color: AppColors.textGrey),
+                  const Icon(
+                    Icons.access_time_rounded,
+                    size: 18,
+                    color: AppColors.textGrey,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     'Resend code in ',
-                    style: TextStyle(fontSize: 14, color: AppColors.textGrey),
-                  ),
-                  Text(
-                    '00:${_secondsLeft.toString().padLeft(2, '0')}',
                     style: const TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      color: AppColors.textGrey,
+                    ),
+                  ),
+                  Text(
+                    _timerText,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
                       color: AppColors.textDark,
                     ),
                   ),
                 ],
               ),
               const Spacer(),
-              ElevatedButton(
-                onPressed: _verify,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Text('Verify & Continue'),
-                    SizedBox(width: 8),
-                    Icon(Icons.arrow_forward, size: 18),
+              // Button
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(50),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.35),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
                   ],
                 ),
+                child: ElevatedButton(
+                  onPressed: _verify,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 56),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(50),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      Text(
+                        'Verify & Continue',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      Icon(Icons.chevron_right, size: 22),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 40),
             ],
           ),
         ),
@@ -149,41 +208,51 @@ class _OtpScreenState extends State<OtpScreen> {
 class _OtpBox extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
-  final bool isActive;
   final ValueChanged<String> onChanged;
 
   const _OtpBox({
     required this.controller,
     required this.focusNode,
-    required this.isActive,
     required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isFocused = focusNode.hasFocus;
+    final hasValue = controller.text.isNotEmpty;
+
     return SizedBox(
-      width: 48,
-      height: 56,
+      width: 50,
+      height: 58,
       child: TextField(
         controller: controller,
         focusNode: focusNode,
         textAlign: TextAlign.center,
         keyboardType: TextInputType.number,
         maxLength: 1,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         onChanged: onChanged,
         decoration: InputDecoration(
           counterText: '',
+          filled: false,
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.border, width: 1.5),
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(
+              color: hasValue ? AppColors.primary : const Color(0xFFE0E0E8),
+              width: hasValue ? 2 : 1.5,
+            ),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2),
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(
+              color: AppColors.primary,
+              width: 2.5,
+            ),
           ),
+          contentPadding: EdgeInsets.zero,
         ),
-        style: const TextStyle(
-          fontSize: 20,
+        style: TextStyle(
+          fontSize: 22,
           fontWeight: FontWeight.w700,
           color: AppColors.textDark,
         ),
