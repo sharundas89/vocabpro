@@ -14,6 +14,8 @@ import '../../features/practice/screens/user_recording_screen.dart';
 import '../../features/practice/screens/mistakes_corrections_screen.dart';
 import '../../features/practice/screens/detailed_feedback_screen.dart';
 import '../../features/progress/screens/progress_stats_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
+import '../../features/profile/screens/premium_screen.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/splash',
@@ -33,5 +35,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/mistakes', builder: (_, __) => const MistakesCorrectionsScreen()),
     GoRoute(path: '/detailed-feedback', builder: (_, __) => const DetailedFeedbackScreen()),
     GoRoute(path: '/progress', builder: (_, __) => const ProgressStatsScreen()),
+    GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
+    GoRoute(path: '/premium', builder: (_, __) => const PremiumScreen()),
   ],
 );

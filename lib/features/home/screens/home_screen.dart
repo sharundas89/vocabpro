@@ -71,14 +71,17 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.primaryLight,
-            shape: BoxShape.circle,
+        GestureDetector(
+          onTap: () => context.push('/profile'),
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.person, color: AppColors.primary),
           ),
-          child: const Icon(Icons.person, color: AppColors.primary),
         ),
       ],
     );

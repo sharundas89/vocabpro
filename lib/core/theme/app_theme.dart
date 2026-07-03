@@ -13,6 +13,17 @@ class AppColors {
   static const gradientStart = Color(0xFFFF6B6B);
   static const gradientEnd = Color(0xFF6B4EFF);
   static const cardBg = Color(0xFFF8F8FF);
+
+  // Profile & Premium screens (warm neutral palette from Figma)
+  static const profileCardBg = Color(0xFFF6F3F2);
+  static const profileMutedText = Color(0xFF5A413A);
+  static const whatsappGreen = Color(0xFF2A674C);
+  static const logoutBg = Color(0xFFFFDAD6);
+  static const logoutText = Color(0xFFBA1A1A);
+  static const badgeBg = Color(0xFFE4DFFF);
+  static const badgeText = Color(0xFF3C22C7);
+  static const premiumAccent = Color(0xFFEF5931);
+  static const premiumHeadline = Color(0xFFFFE019);
 }
 
 class AppTheme {
